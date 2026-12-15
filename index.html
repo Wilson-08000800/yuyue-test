@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>預約接送（LINE 試跑）</title>
-<meta name="claude:search" content="手機版的無障礙接送預約表單試填樣品，分三個步驟：這趟車、乘客狀況、上下車地點的出入口。填完按送出，畫面會出現一張預約確認卡，示範行事曆標題和 LINE 回覆的樣子。大字、大按鈕，適合長輩家屬用手機填。像是 LINE 裡的小表單或線上訂車單。">
+<title>預約接送</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -102,14 +101,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <header>
   <div class="wrap">
     <p class="brand">專業嚴選爬梯上下樓 · 一站式整合接送</p>
-    <h1>預約接送試填</h1>
-    <p class="testband" id="testBand">測試模式</p>
-    <p class="safe" id="safeTxt">這是給你試填的樣品：送出不會寫進日曆、不會傳給任何人，關掉頁面就什麼都沒留下。</p>
-    <div class="who" role="group" aria-label="試填身分">
-      <span>用誰的身分試填：</span>
-      <button type="button" id="whoNew" aria-pressed="true">新客人</button>
-      <button type="button" id="whoOld" aria-pressed="false">老客人</button>
-    </div>
+    <h1>預約接送</h1>
+    <p class="safe" id="safeTxt">填好按送出，我們收到後會確認車子和司機，再用 LINE 通知您。</p>
     <p class="safe" id="custMsg" style="margin-top:12px" hidden></p>
   </div>
 </header>
@@ -149,9 +142,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="chips one" id="c_from"></div>
     <div class="row newaddr" id="fromNew" hidden>
       <input type="text" id="fromArea" list="areas" placeholder="哪一區，例如中正區" aria-label="上車地點在哪一區">
-      <input type="text" id="fromAddr" placeholder="路名門牌（樣品可以空白）" aria-label="上車地點路名門牌">
+      <input type="text" id="fromAddr" placeholder="路名門牌，例如中山路 100 號" aria-label="上車地點路名門牌">
     </div>
-    <p class="err">請選上車地點；填新地址要寫哪一區</p>
+    <p class="err">請選上車地點；填新地址要寫哪一區和路名門牌</p>
   </div>
 
   <div class="q" data-need="to">
@@ -159,9 +152,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="chips one" id="c_to"></div>
     <div class="row newaddr" id="toNew" hidden>
       <input type="text" id="toArea" list="areas" placeholder="哪一區，例如大安區" aria-label="下車地點在哪一區">
-      <input type="text" id="toName" placeholder="地方名稱，例如醫院（可以空白）" aria-label="下車地點名稱">
+      <input type="text" id="toName" placeholder="醫院名稱或路名門牌" aria-label="下車地點名稱或地址">
     </div>
-    <p class="err">請選下車地點；填新地址要寫哪一區</p>
+    <p class="err">請選下車地點；填新地址要寫哪一區和地方名稱</p>
   </div>
 
   <div class="q" data-need="ret">
@@ -185,6 +178,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <textarea id="memo" placeholder="例如：要先到藥局拿藥、阿嬤怕冷要開暖氣"></textarea>
   </div>
 
+  <div class="q" data-need="consent" id="consentQ" hidden>
+    <label class="skip agree"><input type="checkbox" id="consent"> 我同意把這次填的乘客和地點資料記下來，只用來安排接送和下次自動帶入。</label>
+    <p class="err">初次預約請先勾選同意，才能幫您記下資料</p>
+  </div>
+
   <div class="auto" id="oldAuto" hidden>
     <b>乘客狀況已經自動帶入</b>
     <span id="oldAutoTxt"></span>
@@ -203,7 +201,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p><strong>有補助身分的話，一定要口頭告訴我們建檔，才能在政府的長照系統預約用車。</strong></p>
   </div>
 
-  <label class="skip"><input type="checkbox" id="subSkip"> 這三項先不填，等行政人員打電話來問</label>
+  <label class="skip" id="subSkipLabel"><input type="checkbox" id="subSkip"> 這三項先不填，等行政人員打電話來問</label>
 
   <div class="q sb" data-need="ename">
     <p class="t">長輩姓名 <span class="req">必填，可以先不填</span></p>
@@ -234,7 +232,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
   <div class="q" data-need="phone">
     <p class="t">聯絡人手機 <span class="req">必填</span></p>
-    <input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="09 開頭共 10 碼（樣品可以亂填）" aria-label="聯絡人手機">
+    <input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="09 開頭共 10 碼" aria-label="聯絡人手機">
     <p class="err">請填手機號碼，例如 0912345678（+886 開頭也可以）</p>
   </div>
 
@@ -287,7 +285,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
   <div class="q" data-need="photo" id="photoQ" hidden>
     <p class="t">樓梯照片 <span class="req">要爬梯時必填</span></p>
-    <p class="hint" style="margin:0 0 10px">從樓下往上拍一張，每個轉角再拍一張。照片只在你的手機上預覽，不會上傳。</p>
+    <p class="hint" style="margin:0 0 10px">從樓下往上拍一張，每個轉角再拍一張。這裡選的照片只在您的手機上看，不會送出；預約送出後，請把照片傳到 LINE 聊天室給我們。</p>
     <label class="file">＋ 選樓梯照片<input type="file" id="photo" accept="image/*" multiple aria-label="選樓梯照片"></label>
     <div class="pics" id="pics"></div>
     <p class="err">要爬梯的話，請至少選一張樓梯照片</p>
@@ -303,15 +301,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <section class="step" data-step="done" hidden>
   <div class="done-top">
     <svg class="ok" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#f28c28"/><path d="M21 37l10 10 20-22" fill="none" stroke="#1d1206" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h2>預約確認卡</h2>
-    <div class="tag" id="doneTag">樣品示範：沒有寫進日曆，也沒有傳給任何人</div>
+    <h2>已收到預約</h2>
+    <div class="tag" id="doneTag">我們確認好車子和司機後，會用 LINE 通知您</div>
   </div>
+  <p class="notice" id="photoRemind" hidden><b>請把樓梯照片傳給我們</b>關掉這頁回到 LINE 聊天室，把剛剛拍的樓梯照片傳上來，我們才能安排爬梯。</p>
+  <p class="notice" id="subRemind" hidden><b>行政人員會打電話給您</b>確認長照補助資料，有補助身分請口頭告訴我們。</p>
   <div id="cards"></div>
-  <div class="lineb">
-    <div class="av">接</div>
-    <div class="bub"><small>家屬在 LINE 會收到的回覆</small><span id="lineTxt"></span></div>
-  </div>
-  <p class="note">正式版放在 LINE 裡。家屬填之前會先請他們同意，乘客資料只記配對用得到的事，不記病名。</p>
+  <p class="note">乘客資料只記安排接送用得到的事，不記病名。要改時間或取消，請直接在 LINE 聊天室告訴我們。</p>
 </section>
 
 </form>
@@ -328,77 +324,39 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <option value="板橋區"><option value="新莊區"><option value="中和區"><option value="永和區"><option value="三重區"><option value="新店區">
 </datalist>
 
-<!-- ===== LINE 版：先接上 LINE 登入小視窗（LIFF），再跑下面原本的表單 ===== -->
+<!-- ===== 接上 LINE 登入小視窗（LIFF）：誰在預約，只聽 LINE 說的 ===== -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
-/* ===== 只要改這兩行 ===== */
-var LIFF_ID = '2013204055-lJ97vixh';        // LINE Developers 給的 LIFF ID，長得像 1234567890-AbCdEfGh
-var 預約程式網址 = 'https://script.google.com/macros/s/AKfycbz930sZZlfjpVu9A2OBloyFQDGxMGQsoRu0HZ7-ODJxPPmCKqp07Zbo03A8mpxwuXPmjg/exec';    // Apps Script「LINE 試跑」部署的網址（https://script.google.com/macros/s/……/exec）
+/* ===== 只有這兩行要填（教學頁的產生器會幫你填好） ===== */
+var LIFF_ID = '2013204055-lJ97vixh';   // LINE Developers 給的 LIFF ID
+var 預約程式網址 = 'https://script.google.com/macros/s/AKfycbzITSGnBbeWLo2bL0C0P3BC7bvL0P6N9kDEmXNJVC6cD2mO2s124XL4XF8UlAcwpaAn/exec';                  // Apps Script「正式預約」部署的網址（https://script.google.com/macros/s/……/exec）
 /* ===== 以下不用改 ===== */
-(function () {
-  var showErr = function (e) {
-    var m = document.getElementById('saveMsg');
-    if (m) { m.hidden = false; m.classList.add('bad'); m.textContent = (e && e.message ? e.message : String(e)) + '。先當新客人填，送出前會再確認 LINE 身分。'; }
-  };
-  var ready = (async function () {
-    if (!LIFF_ID || !預約程式網址) throw new Error('這頁還沒填 LIFF ID 或預約程式網址');
-    if (typeof liff === 'undefined') throw new Error('LINE 的工具沒有載入，請確認網路後重新打開');
-    await liff.init({liffId: LIFF_ID});
-    if (!liff.isLoggedIn()) { liff.login({redirectUri: location.href}); return new Promise(function () {}); }
-    return true;
-  })();
-  async function call(action, extra) {
-    await ready;
-    var tok = liff.getIDToken();
-    if (!tok) throw new Error('拿不到 LINE 身分，請關掉這頁，再從 LINE 點一次預約');
-    var d = liff.getDecodedIDToken();   // 只在手機上看有沒有過期，不送出去
-    if (d && d.exp && d.exp * 1000 < Date.now() + 30000) throw new Error('LINE 身分過期了，請關掉這頁，再從 LINE 點一次預約');
-    var body = Object.assign({action: action, idToken: tok}, extra);
-    var r = await fetch(預約程式網址, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
-    var j = await r.json();
-    if (!j || !j.ok) throw new Error(j && j.error || '預約程式沒有回應');
-    return j.result;
-  }
-  function runner(ok, bad) {
-    var done = function (p) { p.then(function (v) { if (ok) ok(v); }, function (e) { if (bad) bad(e); else showErr(e); }); };
-    return {
-      withSuccessHandler: function (f) { return runner(f, bad); },
-      withFailureHandler: function (f) { return runner(ok, f); },
-      getCustomer: function () { done(call('getCustomer', {})); },          // 不管畫面給什麼代號，一律用 LINE 證明
-      addBooking: function (data) { done(call('addBooking', {data: data})); }
-    };
-  }
-  window.google = {script: {
-    run: runner(),
-    url: {getLocation: function (cb) { ready.then(function () { cb({parameter: {line: 'LINE'}}); }, showErr); }}
-  }};
+var LINE準備好 = (async function () {
+  if (!LIFF_ID || !預約程式網址) throw new Error('預約頁還沒設定好，請直接在 LINE 聊天室告訴我們要預約');
+  if (typeof liff === 'undefined') throw new Error('LINE 的工具沒有載入，請確認網路後重新打開');
+  await liff.init({liffId: LIFF_ID});
+  if (!liff.isLoggedIn()) { liff.login({redirectUri: location.href}); return new Promise(function () {}); }
+  return true;
 })();
+async function 問預約程式(action, extra) {
+  await LINE準備好;
+  var tok = liff.getIDToken();
+  if (!tok) throw new Error('拿不到 LINE 身分，請關掉這頁，再從 LINE 點一次預約');
+  var d = liff.getDecodedIDToken();   // 只在手機上看有沒有過期，不送出去
+  if (d && d.exp && d.exp * 1000 < Date.now() + 30000) throw new Error('LINE 身分過期了，請關掉這頁，再從 LINE 點一次預約');
+  var r = await fetch(預約程式網址, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({action: action, idToken: tok}, extra || {}))});
+  var j = await r.json();
+  if (!j || !j.ok) throw new Error(j && j.error || '預約系統沒有回應');
+  return j.result;
+}
 </script>
 <script>
 {
 const $ = id => document.getElementById(id);
-/* 在 Google Apps Script 裡打開＝測試模式，送出會寫進「無障礙平台測試」日曆 */
-const LIVE = typeof google !== 'undefined' && google.script && google.script.run;
-let CAL_LABEL = LIVE ? '測試日曆「無障礙平台測試」' : 'Google 日曆（示範）';
-if (LIVE) {
-  $('safeTxt').textContent = '按送出會寫進你的「無障礙平台測試」日曆，標題前面有【測試】。正式日曆、LINE 官方帳號、V6 小程式都不會碰到。請只填假資料。';
-} else {
-  $('testBand').textContent = '樣品模式';
-}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-/* 老客人資料：測試模式從「客戶資料表」查；樣品模式用下面這份假資料。
-   補助的姓名、單號、級別不會出現在這裡，只寫進行政專用分頁。 */
-const DEMO_LINE = 'U-DEMO-0002';
-const DEMO_CUST = {known:true, lineId:DEMO_LINE, nick:'示範兒子小B（範例）', phone:'0900000002', pax:[
-  {id:'P0001', pname:'示範王阿嬤', chair:'手動輪椅', move:'要一人扶', wt:'50 到 70 公斤', med:'沒有', subsidy:'ok', places:[
-    {id:'A0001', label:'家裡', area:'中正區', short:'示範路', full:'家裡（台北市中正區示範路 1 號）', card:{floor:'4', elev:'no', stair:'yes', door:'巷子窄要走一段', photos:2}},
-    {id:'A0002', label:'醫院', area:'大安區', short:'醫院', full:'醫院（台北市大安區示範醫院）', card:{floor:'1', elev:'yes', stair:'no', door:'可以', photos:0}}]},
-  {id:'P0002', pname:'示範王阿公', chair:'電動輪椅', move:'要兩人扶', wt:'70 到 90 公斤', med:'氧氣瓶', subsidy:'pending', places:[
-    {id:'A0003', label:'家裡', area:'中正區', short:'示範路', full:'家裡（台北市中正區示範路 1 號）', card:{floor:'4', elev:'no', stair:'yes', door:'巷子窄要走一段', photos:2}},
-    {id:'A0004', label:'日照中心', area:'信義區', short:'日照中心', full:'日照中心（台北市信義區示範日照中心）', card:{floor:'1', elev:'yes', stair:'no', door:'可以', photos:0}}]}
-]};
-let CUST = {known:false, lineId:'', pax:[]};
+const errTxt = e => (e && e.message ? e.message : String(e));
+let CUST = {known:false, pax:[]};
 
 const OPTS = {
   tmode:['幾點要到','幾點出發'],
@@ -415,7 +373,7 @@ const OPTS = {
   door:['可以','巷子窄要走一段','不知道']
 };
 const chips = (id, name, list) => {
-  $(id).innerHTML = list.map((o,i) =>
+  $(id).innerHTML = list.map(o =>
     `<label><input type="radio" name="${name}" value="${esc(typeof o==='string'?o:o.v)}"><span>${esc(typeof o==='string'?o:o.t)}</span></label>`).join('');
 };
 const val = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
@@ -424,7 +382,7 @@ const setVal = (name, v) => { document.querySelectorAll(`input[name="${name}"]`)
 for (const k of Object.keys(OPTS)) chips('c_'+k, k, OPTS[k]);
 $('floor').innerHTML = '<option value="">選樓層</option>' + Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 樓</option>`).join('') + '<option value="13">13 樓以上</option>';
 
-/* 今天、明天、後天（用本地日期） */
+/* 明天、後天（用手機上的日期） */
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today = new Date(); today.setHours(12,0,0,0);
 $('date').min = ymd(today);
@@ -459,7 +417,7 @@ function syncSubVis() {
   const on = showSub();
   document.querySelectorAll('.q.sb').forEach(q => q.hidden = !on);
   $('subNote').hidden = !on;
-  document.querySelector('.skip').hidden = !on;
+  $('subSkipLabel').hidden = !on;
 }
 function fillPax() {
   const p = curPax();
@@ -475,7 +433,7 @@ function fillPax() {
       (p.subsidy === 'ok' ? '長照補助資料已經建檔。' : p.subsidy === 'filled' ? '長照補助資料已經收到，行政人員確認中。' : '長照補助資料還沒建檔，行政人員會打電話跟您確認。');
     $('paxTag').textContent = '已經自動帶入，可以改';
   } else {
-    $('paxTag').textContent = paxSel() === 'new' ? '新的長輩：填一次以後會記住' : '只有新客人要填，填一次以後會記住';
+    $('paxTag').textContent = paxSel() === 'new' ? '新的長輩：填一次以後會記住' : '初次預約要填，填一次以後會記住';
   }
   $('oldAuto').hidden = !p;
   editPax = false;
@@ -487,7 +445,7 @@ function syncAddr() {
   $('toNew').hidden = val('to') !== 'new';
 }
 const newAddrs = () => [val('from')==='new' && 'from', val('to')==='new' && 'to'].filter(Boolean);
-/* 出入口卡問哪個地址：新客人問上車地點（通常是家）；老客人問新填的那個 */
+/* 出入口狀況問哪個地址：初次預約問上車地點（通常是家）；老客人問新填的那個 */
 const cardFor = () => who === 'new' ? 'from' : (newAddrs()[0] || '');
 
 function steps() {
@@ -507,7 +465,6 @@ function show(step) {
     const area = $(k+'Area').value.trim();
     $('addrFor').textContent = `${k==='from'?'上車地點':'下車地點'}${area?'（'+area+'）':''}`;
   }
-  if (step === 'done') render();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 function paint() {
@@ -516,9 +473,8 @@ function paint() {
   const names = {'1':'這趟車','2':'乘客狀況','3':'出入口'};
   const idx = list.indexOf(step);
   $('prog').innerHTML = list.map((s,i) => `<div class="s ${s===step?'on':''} ${step==='done'||i<idx?'done':''}">${i+1}. ${names[s]}</div>`).join('');
-  $('back').hidden = step === '1';
-  $('next').textContent = step === 'done' ? '重新試填一次' : (steps()[steps().indexOf(step)+1] === 'done' ? '送出' : '下一步');
-  $('back').textContent = step === 'done' ? '回去修改' : '上一步';
+  $('back').hidden = step === '1' || step === 'done';
+  $('next').textContent = step === 'done' ? '再預約一趟' : (steps()[steps().indexOf(step)+1] === 'done' ? '送出預約' : '下一步');
 }
 
 /* 檢查必填 */
@@ -527,12 +483,13 @@ function clearBad(n){ const q = qOf(n); if (q) q.classList.remove('bad'); }
 const CHECK = {
   '1': {
     pax: () => who !== 'old' || !!val('pax'),
-    date: () => !!$('date').value,
+    date: () => !!$('date').value && $('date').value >= ymd(today),
     time: () => !!val('tmode') && !!$('time').value,
-    from: () => !!val('from') && (val('from')!=='new' || !!$('fromArea').value.trim()),
-    to: () => !!val('to') && (val('to')!=='new' || !!$('toArea').value.trim()),
+    from: () => !!val('from') && (val('from')!=='new' || (!!$('fromArea').value.trim() && !!$('fromAddr').value.trim())),
+    to: () => !!val('to') && (val('to')!=='new' || (!!$('toArea').value.trim() && !!$('toName').value.trim())),
     ret: () => val('ret')==='單程' || (val('ret')==='來回' && (val('retWhen')==='時間還不確定' || (val('retWhen')==='回程大約幾點' && !!$('retTime').value))),
-    comp: () => !!val('comp')
+    comp: () => !!val('comp'),
+    consent: () => CUST.known || $('consent').checked
   },
   '2': {
     ename: () => !showSub() || skip() || !!$('ename').value.trim(),
@@ -614,69 +571,63 @@ $('pics').addEventListener('click', e => {
   URL.revokeObjectURL(photos[i].url); photos.splice(+i,1); drawPics();
 });
 
-/* 身分切換：新客人，或用 LINE 帳號代號認出來的老客人 */
-function setWho(w, cust) {
-  who = w; editPax = false;
-  CUST = w === 'old' && cust && cust.known ? cust : {known:false, lineId: cust && !cust.known ? (cust.lineId || '') : '', pax:[]};
-  $('whoNew').setAttribute('aria-pressed', w==='new'); $('whoOld').setAttribute('aria-pressed', w==='old');
-  const many = w === 'old';
-  $('paxQ').hidden = !many;
-  if (many) {
+/* 老客人（LINE 帳號認得）或初次預約 */
+function setWho(cust) {
+  CUST = cust && cust.known ? cust : {known:false, pax:[]};
+  who = CUST.known ? 'old' : 'new'; editPax = false;
+  $('paxQ').hidden = who !== 'old';
+  $('consentQ').hidden = who === 'old';
+  if (who === 'old') {
     chips('c_pax', 'pax', CUST.pax.map(p => ({t:`${p.pname}（${p.chair}、${p.move}）`, v:p.id})).concat([{t:'幫另一位新的長輩預約', v:'new'}]));
     if (CUST.pax.length === 1) setVal('pax', CUST.pax[0].id);
-    $('custMsg').hidden = false;
-    $('custMsg').textContent = `歡迎回來，${CUST.nick || '老客人'}！已經用 LINE 帳號認出您，長輩的資料會自動帶好。`;
+    $('custMsg').textContent = `歡迎回來${CUST.nick ? '，' + CUST.nick : ''}！已經用 LINE 帳號認出您，長輩的資料會自動帶好。`;
   } else {
-    $('custMsg').hidden = !CUST.lineId;
-    $('custMsg').textContent = CUST.lineId ? '這個 LINE 帳號還沒有資料，第一次請把資料填完整，下次就會自動帶好。' : '';
+    $('custMsg').textContent = '初次預約請把資料填完整，下次用同一個 LINE 帳號預約就會自動帶好。';
   }
+  $('custMsg').hidden = false;
   fillPax();
   document.querySelectorAll('.q.bad').forEach(q => q.classList.remove('bad'));
   show('1');
 }
-function loadOld(lineId) {
-  if (!LIVE) { setWho('old', DEMO_CUST); return; }
-  const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad'); msg.textContent = '正在客戶資料表查這個 LINE 帳號…';
-  google.script.run
-    .withSuccessHandler(c => { msg.hidden = true; setWho(c && c.known ? 'old' : 'new', c); })
-    .withFailureHandler(err => { msg.classList.add('bad'); msg.textContent = '查不到客戶資料表：' + (err && err.message ? err.message : err) + '。先當新客人填。'; setWho('new', {known:false, lineId}); })
-    .getCustomer(lineId);
+function loadCustomer() {
+  const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad'); msg.textContent = '正在用 LINE 帳號找您的資料…';
+  問預約程式('getCustomer')
+    .then(c => { msg.hidden = true; setWho(c); })
+    .catch(err => { msg.classList.add('bad'); msg.textContent = errTxt(err) + '。'; setWho(null); });
 }
-$('whoNew').onclick = () => setWho('new');
-$('whoOld').onclick = () => loadOld(CUST.known ? CUST.lineId : DEMO_LINE);
 $('editPax').onclick = () => { editPax = true; show('2'); };
 
 /* 上一步／下一步 */
+let sending = false, lastData = null, lastInfo = null;
 $('next').onclick = () => {
   if (cur === 'done') { resetAll(); return; }
   if (sending) return;
   if (!check(cur)) return;
   const s = steps(); const nx = s[s.indexOf(cur)+1];
-  if (nx === 'done' && LIVE) { send(); return; }
+  if (nx === 'done') { send(); return; }
   show(nx);
 };
 $('back').onclick = () => {
   const s = steps(); const i = s.indexOf(cur);
-  show(cur === 'done' ? s[s.length-2] : s[Math.max(0,i-1)]);
+  show(s[Math.max(0,i-1)]);
 };
 
-/* 確認卡 */
+/* 整理要送出的資料 */
 function place(k) {
   if (val(k) === 'new') {
     const area = $(k+'Area').value.trim();
     const extra = k === 'to' ? $('toName').value.trim() : '';
     const addr = k === 'from' ? $('fromAddr').value.trim() : '';
-    /* 標題用看得懂的地點：上車用路名（福和街），下車用地方名稱（聯合醫院三重院區）；都沒填才用區名 */
+    /* 標題用看得懂的地點：上車用路名，下車用地方名稱；都沒有才用區名 */
     const road = addr ? (addr.replace(/^.{1,4}[市縣]/, '').replace(area, '').replace(/^[^\d０-９路街巷]{1,3}區/, '').match(/^[^\d０-９]*?(大道|路|街|巷)/) || [addr.slice(0, 8)])[0] : '';
     const name = extra || (k === 'from' && who === 'new' ? '家裡' : road) || area;
-    return {short: extra || road || area, full: [area, extra || addr].filter(Boolean).join(' '), card: null,
+    return {short: (extra ? extra.slice(0, 12) : '') || road || area, full: [area, extra || addr].filter(Boolean).join(' '), card: null,
       newPlace: {name, area, addr: k === 'from' ? addr : ''}};
   }
   const s = knownPlaces().find(x => x.id === val(k));
   return {short: s.short || s.area, full: s.full, card: s.card, id: s.id};
 }
-let lastData = null, sending = false;
-function render() {
+function collect() {
   const [y,m,d] = $('date').value.split('-').map(Number);
   const md = `${m}/${d}`;
   const from = place('from'), to = place('to');
@@ -685,87 +636,72 @@ function render() {
   if (ck === 'from') from.card = myCard;
   if (ck === 'to') to.card = myCard;
   const stair = [from.card, to.card].some(c => c && c.stair === 'yes');
-  const t = `${md} ${$('time').value} ${from.short}到${to.short}${stair ? ' 爬梯' : ''}`;
   const sub = showSub();
   const pax = {ename:(!sub||skip())?'':$('ename').value.trim(), serial:(!sub||skip())?'':$('serial').value.trim(), ccode:(!sub||skip())?'':$('ccode').value.trim(), level:(!sub||skip())?'':val('level'), pname:$('pname').value.trim(), phone:normPhone($('phone').value), chair:val('chair'), move:val('move'), wt:val('wt'), med: val('med')==='其他' ? ($('medOther').value.trim()||'其他') : (val('med')||'沒填')};
-  const cardTxt = c => c ? `${c.floor==='13'?'13 樓以上':c.floor+' 樓'}、${c.elev==='no'?'沒有電梯':'有電梯'}、${c.stair==='yes'?'要爬梯':'不用爬梯'}、車子到門口：${c.door}${c.photos?`、樓梯照片 ${c.photos} 張`:''}` : '';
+  const cardTxt = c => c ? `${c.floor==='13'?'13 樓以上':c.floor+' 樓'}、${c.elev==='no'?'沒有電梯':'有電梯'}、${c.stair==='yes'?'要爬梯':'不用爬梯'}、車子到門口：${c.door}${c.photos?`、樓梯照片 ${c.photos} 張（請傳到 LINE 聊天室）`:''}` : '';
+  const retTxt = val('ret')==='單程' ? '單程' : (val('retWhen')==='時間還不確定' ? '來回，回程時間還不確定' : `來回，回程大約 ${$('retTime').value}`);
   const rows = [
     ['時間', `${y}/${md} ${$('time').value} ${val('tmode')==='幾點要到'?'要到達':'出發'}`],
-    ['上車', from.full], ['下車', to.full],
-    ['回程', val('ret')==='單程' ? '單程' : (val('retWhen')==='時間還不確定' ? '來回，回程時間還不確定' : `來回，回程大約 ${$('retTime').value}`)],
+    ['上車', from.full], ['下車', to.full], ['回程', retTxt],
     ['爬梯機', stair ? '要帶' : '不用'],
     ['陪同', val('comp')],
     ['乘客', pax.pname], ['聯絡手機', pax.phone], ['輪椅', pax.chair], ['移位', pax.move], ['體重範圍', pax.wt], ['醫療器材', pax.med],
     ['上車處狀況', cardTxt(from.card)], ['下車處狀況', cardTxt(to.card)],
     ['要先講的事', $('memo').value.trim()]
   ].filter(r => r[1]);
-  let html = `<div class="cal"><div class="hd"><span>${CAL_LABEL}</span><span>去程</span></div><div class="ttl">${esc(t)}</div><dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`;
-  if (val('ret') === '來回') {
-    const rt = val('retWhen')==='時間還不確定' ? '回程時間待確認' : $('retTime').value;
-    html += `<div class="cal"><div class="hd"><span>${CAL_LABEL}</span><span>回程</span></div><div class="ttl">${esc(`${md} ${rt} ${to.short}到${from.short}${stair?' 爬梯':''}`)}</div></div>`;
-  }
   const rt0 = val('ret')==='來回' ? (val('retWhen')==='時間還不確定' ? '' : $('retTime').value) : '';
-  lastData = {date: $('date').value, time: $('time').value, tmode: val('tmode'), ret: val('ret'), retTime: rt0, stair,
-    title: t, retTitle: val('ret')==='來回' ? `${md} ${rt0 || '回程時間待確認'} ${to.short}到${from.short}${stair?' 爬梯':''}` : '',
-    fromFull: from.full, toFull: to.full, rows: rows.map(r => [r[0], String(r[1])])};
   const cp = curPax();
-  const sk = sub ? (!pax.ename && !pax.level) : (cp && cp.subsidy !== 'ok');
-  const staff = !sub ? [['補助資料', cp && cp.subsidy === 'ok' ? '已經建檔，這次不用再填' : cp && cp.subsidy === 'filled' ? '家屬已經填過，等行政人員確認' : '還沒建檔，行政人員會打電話詢問']]
-    : sk ? [['補助資料','家屬先不填，行政人員建檔後打電話詢問，同時協助預約長照車輛']]
-    : [['長輩姓名',pax.ename],['流水單號',pax.serial],['檢核碼',pax.ccode],['補助級別',pax.level]];
   const cardOf = (pl, k) => pl.id ? {id: pl.id} : {new: Object.assign({}, pl.newPlace, {card: ck === k ? myCard : null})};
-  lastData.cust = {lineId: CUST.lineId || '', paxId: cp ? cp.id : '', paxEdited: !!(cp && editPax),
-    pax: {pname: pax.pname, phone: pax.phone, chair: pax.chair, move: pax.move, wt: pax.wt, med: pax.med === '沒填' ? '沒有' : pax.med},
-    sub: sub ? {skipped: skip(), ename: pax.ename, serial: pax.serial, ccode: pax.ccode, level: pax.level} : null,
-    from: cardOf(from, 'from'), to: cardOf(to, 'to'), comp: val('comp'), memo: $('memo').value.trim()};
-  html += `<div class="staff"><h3>建檔資料（只給行政人員看，不放進日曆）</h3><dl>${staff.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`;
-  $('cards').innerHTML = html;
-  $('lineTxt').textContent = `已收到預約！${pax.pname} ${md} ${$('time').value} 的車，我們確認好車子和司機後，會再傳訊息通知您。${sk ? '行政人員也會打電話跟您確認長照補助資料，有補助身分請口頭告訴我們。' : ''}`;
+  const data = {date: $('date').value, time: $('time').value, tmode: val('tmode'), ret: val('ret'), retTime: rt0, stair,
+    fromShort: from.short, toShort: to.short, fromFull: from.full, toFull: to.full, rows: rows.map(r => [r[0], String(r[1])]),
+    cust: {consent: CUST.known ? undefined : $('consent').checked, paxId: cp ? cp.id : '', paxEdited: !!(cp && editPax),
+      pax: {pname: pax.pname, phone: pax.phone, chair: pax.chair, move: pax.move, wt: pax.wt, med: pax.med === '沒填' ? '沒有' : pax.med},
+      sub: sub ? {skipped: skip(), ename: pax.ename, serial: pax.serial, ccode: pax.ccode, level: pax.level} : null,
+      from: cardOf(from, 'from'), to: cardOf(to, 'to'), comp: val('comp'), memo: $('memo').value.trim()}};
+  const sk = sub ? (!pax.ename && !pax.level) : (cp && cp.subsidy !== 'ok' && cp.subsidy !== 'filled');
+  const photoAsk = [from.card, to.card].some(c => c && c.stair === 'yes' && c.photos > 0);
+  const shownRows = rows.filter(r => !['聯絡手機','體重範圍'].includes(r[0]));
+  const cards = [{label:'去程', title:`${md} ${$('time').value} ${from.short} 到 ${to.short}`, rows: shownRows}];
+  if (val('ret') === '來回') cards.push({label:'回程', title:`${md} ${rt0 || '回程時間待確認'} ${to.short} 回 ${from.short}`, rows: []});
+  return {data, cards, sk, photoAsk};
+}
+function drawDone(info) {
+  $('cards').innerHTML = info.cards.map(c =>
+    `<div class="cal"><div class="hd"><span>您的預約</span><span>${esc(c.label)}</span></div><div class="ttl">${esc(c.title)}</div>` +
+    (c.rows.length ? `<dl>${c.rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : '') + '</div>').join('');
+  $('photoRemind').hidden = !info.photoAsk;
+  $('subRemind').hidden = !info.sk;
 }
 
 function send() {
-  render();
+  lastInfo = collect(); lastData = lastInfo.data;
   sending = true;
-  const btn = $('next'); btn.disabled = true; btn.textContent = '寫進測試日曆中…';
-  const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad'); msg.textContent = '正在寫進測試日曆，請稍等幾秒…';
-  google.script.run
-    .withSuccessHandler(res => {
+  const btn = $('next'); btn.disabled = true; btn.textContent = '送出中…';
+  const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad'); msg.textContent = '正在送出預約，請稍等幾秒…';
+  問預約程式('addBooking', {data: lastData})
+    .then(() => {
       sending = false; btn.disabled = false;
+      msg.hidden = true;
+      drawDone(lastInfo);
       show('done');
-      $('doneTag').textContent = '已寫進測試日曆「無障礙平台測試」';
-      msg.hidden = false;
-      msg.textContent = `寫好了 ${res.events.length} 筆：` + res.events.map(e => e.title).join('、') + '。打開 Google 日曆，勾選左邊的「無障礙平台測試」就看得到。';
-      const sh = res.sheet;
-      if (sh && sh.ok) {
-        msg.innerHTML = esc(msg.textContent) + '<br><br>客戶資料表也記好了：' + esc(sh.done.join('、')) + '。' +
-          (sh.reopen ? `<br><br>下次用這個連結打開，就會當成老客人：<br><a href="${esc(sh.reopen)}" target="_top" style="overflow-wrap:anywhere">${esc(sh.reopen)}</a>` : '');
-        CUST.lineId = sh.lineId;
-      } else if (sh) {
-        msg.classList.add('bad');
-        msg.textContent += '　但客戶資料表沒寫成功：' + sh.error;
-      }
     })
-    .withFailureHandler(err => {
+    .catch(err => {
       sending = false; btn.disabled = false; paint();
       msg.hidden = false; msg.classList.add('bad');
-      msg.textContent = '沒有寫進日曆：' + (err && err.message ? err.message : err) + '。可以再按一次送出試試。';
+      msg.textContent = '預約還沒送出：' + errTxt(err) + '。可以再按一次送出，或直接在 LINE 聊天室告訴我們。';
       msg.scrollIntoView({behavior:'smooth', block:'center'});
-    })
-    .addBooking(lastData);
+    });
 }
 function resetAll() {
   $('f').reset(); photos = []; drawPics(); stairTouched = false;
-  ['retMore','retTimeRow','photoQ','medOtherRow'].forEach(id => $(id).hidden = true);
+  ['retMore','retTimeRow','photoQ','medOtherRow','photoRemind','subRemind'].forEach(id => $(id).hidden = true);
   $('saveMsg').hidden = true;
-  $('doneTag').textContent = LIVE ? '已寫進測試日曆「無障礙平台測試」' : '樣品示範：沒有寫進日曆，也沒有傳給任何人';
-  if (CUST.lineId) loadOld(CUST.lineId); else setWho('new');
+  loadCustomer();
 }
 
-/* 打開時：網址後面有 ?line=LINE帳號代號 就查客戶資料表（之後接 LINE 時由 LINE 自動帶進來） */
-setWho('new');
-if (LIVE && google.script.url) {
-  google.script.url.getLocation(loc => { const id = loc && loc.parameter && loc.parameter.line; if (id) loadOld(String(id).slice(0, 64)); });
-}
+/* 打開時：先用 LINE 帳號找客戶資料 */
+setWho(null);
+loadCustomer();
 }
 </script>
 </body>
