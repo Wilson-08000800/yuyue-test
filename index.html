@@ -143,7 +143,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="chips one" id="c_from"></div>
     <div class="row newaddr" id="fromNew" hidden>
       <select id="fromCity" class="city" aria-label="上車地點在哪個縣市"></select>
-      <input type="text" id="fromArea" list="areas_none" placeholder="先選縣市，再寫哪一區" aria-label="上車地點在哪一區">
+      <select id="fromAreaSel" class="areasel" aria-label="上車地點在哪一區" hidden></select>
+      <input type="text" id="fromArea" placeholder="先選縣市，再寫哪一區" aria-label="上車地點在哪一區">
       <input type="text" id="fromAddr" placeholder="路名門牌，例如中山路 100 號" aria-label="上車地點路名門牌">
     </div>
     <p class="err">請選上車地點；填新地址要選縣市、寫哪一區和路名門牌</p>
@@ -154,7 +155,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="chips one" id="c_to"></div>
     <div class="row newaddr" id="toNew" hidden>
       <select id="toCity" class="city" aria-label="下車地點在哪個縣市"></select>
-      <input type="text" id="toArea" list="areas_none" placeholder="先選縣市，再寫哪一區" aria-label="下車地點在哪一區">
+      <select id="toAreaSel" class="areasel" aria-label="下車地點在哪一區" hidden></select>
+      <input type="text" id="toArea" placeholder="先選縣市，再寫哪一區" aria-label="下車地點在哪一區">
       <input type="text" id="toName" placeholder="醫院名稱或路名門牌" aria-label="下車地點名稱或地址">
     </div>
     <p class="err">請選下車地點；填新地址要選縣市、寫哪一區和地方名稱</p>
@@ -321,7 +323,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   <button type="button" class="btn go" id="next">下一步</button>
 </div></div>
 
-<div id="areaLists"></div>
+
 
 <!-- ===== 接上 LINE 登入小視窗（LIFF）：誰在預約，只聽 LINE 說的 ===== -->
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -450,18 +452,32 @@ const CITY = {
   '基隆市': ['中正區','七堵區','暖暖區','仁愛區','中山區','安樂區','信義區'],
   '桃園市': ['桃園區','中壢區','平鎮區','八德區','楊梅區','蘆竹區','大溪區','龍潭區','龜山區','大園區','觀音區','新屋區','復興區']
 };
-const OTHER_CITY = '其他縣市';
-$('areaLists').innerHTML = Object.keys(CITY).map((c, i) =>
-  `<datalist id="areas_${i}">${CITY[c].map(a => `<option value="${a}">`).join('')}</datalist>`).join('') + '<datalist id="areas_none"></datalist>';
+const OTHER_CITY = '其他縣市', OWN = '__own';
 ['from','to'].forEach(k => {
   const sel = $(k+'City');
   sel.innerHTML = '<option value="">選縣市</option>' + Object.keys(CITY).map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="${OTHER_CITY}">${OTHER_CITY}（自己寫）</option>`;
   sel.addEventListener('change', () => syncCity(k));
+  $(k+'AreaSel').addEventListener('change', () => syncAreaSel(k));
 });
+/* 選了縣市：常用四個縣市的「哪一區」變成真正的選單（手機會跳出完整清單）；其他縣市照舊自己寫 */
 function syncCity(k) {
-  const c = $(k+'City').value, i = Object.keys(CITY).indexOf(c), box = $(k+'Area');
-  box.setAttribute('list', i >= 0 ? 'areas_' + i : 'areas_none');
-  box.placeholder = c === OTHER_CITY ? '寫縣市和區，例如新竹市東區' : (c ? '哪一區（點一下可選）' : '先選縣市，再寫哪一區');
+  const c = $(k+'City').value, list = CITY[c], sel = $(k+'AreaSel'), box = $(k+'Area');
+  box.value = '';
+  if (list) {
+    sel.innerHTML = '<option value="">選哪一區</option>' + list.map(a => `<option value="${a}">${a}</option>`).join('') + `<option value="${OWN}">不在上面，自己寫</option>`;
+    sel.value = ''; sel.hidden = false;
+    box.hidden = true; box.placeholder = '寫哪一區';
+  } else {
+    sel.innerHTML = ''; sel.hidden = true;
+    box.hidden = false;
+    box.placeholder = c === OTHER_CITY ? '寫縣市和區，例如新竹市東區' : '先選縣市，再寫哪一區';
+  }
+}
+function syncAreaSel(k) {
+  const v = $(k+'AreaSel').value, box = $(k+'Area');
+  if (v === OWN) { box.hidden = false; box.value = ''; box.focus(); }
+  else { box.hidden = true; box.value = v; }
+  box.dispatchEvent(new Event('input', {bubbles: true}));
 }
 /* 送出用的縣市：選「其他」就不另外寫，縣市已經在區那格裡 */
 const cityOf = k => { const c = $(k+'City').value; return c === OTHER_CITY ? '' : c; };
