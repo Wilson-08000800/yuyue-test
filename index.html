@@ -14,7 +14,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--band);color:#fff;padding:22px 18px 26px}
+header{background:var(--band);color:#fff;padding:78px 18px 26px}
 .wrap{max-width:640px;margin:0 auto}
 .brand{font-size:15px;opacity:.85;margin:0 0 4px}
 h1{font-size:clamp(30px,8vw,40px);line-height:1.1;margin:0 0 10px;font-weight:900}
@@ -35,6 +35,10 @@ main{padding:18px 14px 120px}
 .q > .t{font-weight:700;font-size:20px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .req{font-size:14px;color:var(--acc);font-weight:700}
 .opt{font-size:14px;color:#666;font-weight:700}
+#draftMsg{color:var(--ink)}
+.closeBtn{position:fixed;top:10px;right:10px;z-index:30;font:inherit;font-size:20px;font-weight:900;line-height:1;background:#fff;color:#10232a;border:3px solid var(--acc);border-radius:16px;padding:12px 16px;min-height:54px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.closeBig{display:block;width:100%;font:inherit;font-size:21px;font-weight:900;background:#fff;color:#10232a;border:3px solid var(--acc);border-radius:16px;padding:14px;min-height:60px;margin:14px 0;cursor:pointer}
+.closeBtn:focus-visible,.closeBig:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #draftMsg button{font:inherit;font-size:16px;margin-top:6px;padding:8px 14px;border-radius:12px;border:2px solid var(--acc);background:#fff;color:var(--acc);font-weight:700}
 .opt{font-size:14px;color:var(--soft);font-weight:500}
 .hint{color:var(--soft);font-size:16px;margin:8px 0 0}
@@ -101,6 +105,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 </style>
 </head>
 <body>
+<button type="button" class="closeBtn" id="closeBtn" aria-label="關閉這頁，回到 LINE">✕ 關閉</button>
 <header>
   <div class="wrap">
     <p class="brand">專業嚴選爬梯上下樓 · 一站式整合接送</p>
@@ -320,6 +325,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <div class="tag" id="doneTag">我們確認好車子和司機後，會用 LINE 通知您</div>
   </div>
   <p class="notice" id="photoRemind" hidden><b id="photoRemindT">請把樓梯照片傳給我們</b><span id="photoRemindP">關掉這頁回到 LINE 聊天室，把剛剛拍的樓梯照片傳上來，我們才能安排爬梯。</span></p>
+  <button type="button" class="closeBig" id="closeBig">關閉這頁，回到 LINE 聊天室</button>
   <p class="notice" id="subRemind" hidden><b>行政人員會打電話給您</b>確認長照補助資料，有補助身分請口頭告訴我們。</p>
   <div id="cards"></div>
   <p class="note">乘客資料只記安排接送用得到的事，不記病名。要改時間或取消，請直接在 LINE 聊天室告訴我們。</p>
@@ -818,6 +824,17 @@ document.getElementById('f').addEventListener('input', draftSave);
 document.getElementById('f').addEventListener('change', draftSave);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(draftTimer); draftWrite(); } });
 window.addEventListener('pagehide', () => { clearTimeout(draftTimer); draftWrite(); });
+/* 大大的「關閉」：先存好沒填完的，再關掉回 LINE */
+function closeForm() {
+  clearTimeout(draftTimer); draftWrite();
+  try { if (typeof liff !== 'undefined' && liff.closeWindow) { liff.closeWindow(); return; } } catch (e) {}
+  try { window.close(); } catch (e) {}
+  const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad');
+  msg.textContent = '這裡關不掉，請按畫面最上面的 ×；填過的都已經記住了。';
+  msg.scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('closeBtn').onclick = closeForm;
+$('closeBig').onclick = closeForm;
 $('draftClear').onclick = () => { draftDrop(); draftOn = false; resetAll(); };
 
 function resetAll() {
