@@ -408,7 +408,7 @@ $('quickDay').innerHTML = quick.map(q => `<label><input type="radio" name="qd" v
 $('quickDay').addEventListener('change', e => { $('date').value = e.target.value; clearBad('date'); });
 $('date').addEventListener('input', () => setVal('qd', $('date').value));
 
-let who = 'new', editPax = false, stairTouched = false, photos = [];
+let who = 'new', editPax = false, stairTouched = false, photos = [], PRE = null;
 
 const paxSel = () => who === 'old' ? val('pax') : '';
 const curPax = () => CUST.pax.find(p => p.id === paxSel()) || null;
@@ -429,7 +429,7 @@ function placeOpts() {
   else { if (known.some(a => a.id === keepF)) setVal('from', keepF); if (known.some(a => a.id === keepT)) setVal('to', keepT); }
   syncAddr();
 }
-const showSub = () => who === 'new' || paxSel() === 'new';
+const showSub = () => (who === 'new' && !(PRE && PRE.subOnFile)) || paxSel() === 'new';
 function syncSubVis() {
   const on = showSub();
   document.querySelectorAll('.q.sb').forEach(q => q.hidden = !on);
@@ -641,6 +641,7 @@ $('pics').addEventListener('click', e => {
 /* 老客人（LINE 帳號認得）或初次預約 */
 function setWho(cust) {
   CUST = cust && cust.known ? cust : {known:false, pax:[]};
+  PRE = !CUST.known && cust && cust.pre && typeof cust.pre === 'object' ? cust.pre : null;
   who = CUST.known ? 'old' : 'new'; editPax = false;
   $('paxQ').hidden = who !== 'old';
   $('consentQ').hidden = who === 'old';
@@ -648,13 +649,45 @@ function setWho(cust) {
     chips('c_pax', 'pax', CUST.pax.map(p => ({t:`${p.pname}（${p.chair}、${p.move}）`, v:p.id})).concat([{t:'幫另一位新的長輩預約', v:'new'}]));
     if (CUST.pax.length === 1) setVal('pax', CUST.pax[0].id);
     $('custMsg').textContent = `歡迎回來${CUST.nick ? '，' + CUST.nick : ''}！已經用 LINE 帳號認出您，長輩的資料會自動帶好。`;
+  } else if (PRE) {
+    $('custMsg').textContent = '您之前在 LINE 跟我們留過資料，已經幫您先填好了，請看一下對不對，有不對的地方直接改。';
   } else {
     $('custMsg').textContent = '初次預約請把資料填完整，下次用同一個 LINE 帳號預約就會自動帶好。';
   }
   $('custMsg').hidden = false;
   fillPax();
+  if (PRE) preFill(PRE);
   document.querySelectorAll('.q.bad').forEach(q => q.classList.remove('bad'));
   show('1');
+}
+/* LINE 機器人那邊認得的客人：先幫忙填好（只填空的格子，家屬可以改） */
+function preFill(p) {
+  const put = (id, v) => { if (v && !$(id).value) $(id).value = String(v); };
+  put('pname', p.pname); put('phone', p.phone);
+  if (p.chair && !val('chair')) setVal('chair', p.chair);
+  const f = p.from || {};
+  let city = f.city || '', area = f.area || '', addr = f.addr || '';
+  if (!city) {   // 只寫了「中壢區…」：區名只在一個縣市出現，就幫忙選縣市
+    const hit = Object.keys(CITY).flatMap(c => CITY[c].filter(a => addr.indexOf(a) === 0).map(a => [c, a]));
+    if (hit.length === 1) { city = hit[0][0]; area = hit[0][1]; addr = addr.slice(area.length); }
+  }
+  if (city || addr) {
+    setVal('from', 'new'); syncAddr();
+    if (city) {
+      if (CITY[city]) {
+        $('fromCity').value = city; syncCity('from');
+        const sel = $('fromAreaSel');
+        if (CITY[city].includes(area)) { sel.value = area; $('fromArea').value = area; $('fromArea').hidden = true; }
+        else if (area) { sel.value = OWN; $('fromArea').hidden = false; $('fromArea').value = area; }
+      } else {
+        $('fromCity').value = OTHER_CITY; syncCity('from');
+        $('fromArea').value = city + area;
+      }
+    }
+    put('fromAddr', addr);
+  }
+  if (p.floor && !$('floor').value) $('floor').value = p.floor;
+  if (p.subOnFile) syncSubVis();
 }
 function loadCustomer() {
   const msg = $('saveMsg'); msg.hidden = false; msg.classList.remove('bad'); msg.textContent = '正在用 LINE 帳號找您的資料…';
