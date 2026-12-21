@@ -113,6 +113,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
     <p class="safe" id="safeTxt">填好按送出，我們收到後會確認車子和司機，再用 LINE 通知您。</p>
     <p class="safe" id="custMsg" style="margin-top:12px" hidden></p>
     <div class="notice" id="draftMsg" hidden><b>已經接上您上次沒填完的</b><p>中途關掉去回 LINE 也沒關係，填過的都還在，繼續往下填就好。</p><button type="button" id="draftClear">清掉，重新填</button></div>
+    <div class="notice" id="stairGot" hidden><b>樓梯快速量的結果帶進來了</b><p id="stairGotP"></p></div>
   </div>
 </header>
 <div class="prog"><div class="wrap" id="prog"></div></div>
@@ -374,6 +375,26 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const errTxt = e => (e && e.message ? e.message : String(e));
 let CUST = {known:false, pax:[]};
+
+/* ===== 樓梯快速量：從「樓梯快速量」頁帶過來的樓梯資料，送出預約時一起交給師傅和司機 ===== */
+const STAIR_KEY = 'stairQuick1';
+let STAIR = (() => {
+  const clean = t => String(t || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 290);
+  let t = '';
+  try {
+    const q = new URLSearchParams(location.search);
+    t = q.get('stair') || '';
+    if (!t && q.get('liff.state')) t = new URLSearchParams(q.get('liff.state').replace(/^[^?]*\?/, '')).get('stair') || '';
+  } catch (e) {}
+  if (t) { try { localStorage.setItem(STAIR_KEY, JSON.stringify({t: clean(t), at: Date.now()})); } catch (e) {} }
+  else { try { const o = JSON.parse(localStorage.getItem(STAIR_KEY) || 'null'); if (o && o.t && Date.now() - o.at < 6 * 3600e3) t = o.t; } catch (e) {} }
+  return clean(t);
+})();
+function showStair() {
+  $('stairGot').hidden = !STAIR;
+  if (STAIR) $('stairGotP').textContent = '送出預約時，剛剛量的樓梯資料（' + STAIR.split('｜')[0] + '）會一起交給師傅和司機，不用再填一次。';
+}
+showStair();
 
 const OPTS = {
   tmode:['幾點要到','幾點出發'],
@@ -749,6 +770,7 @@ function collect() {
     ['陪同', val('comp')],
     ['乘客', pax.pname], ['聯絡手機', pax.phone], ['輪椅', pax.chair], ['移位', pax.move], ['體重範圍', pax.wt], ['醫療器材', pax.med],
     ['上車處狀況', cardTxt(from.card)], ['下車處狀況', cardTxt(to.card)],
+    ['樓梯快速量', STAIR],
     ['要先講的事', $('memo').value.trim()]
   ].filter(r => r[1]);
   const rt0 = val('ret')==='來回' ? (val('retWhen')==='時間還不確定' ? '' : $('retTime').value) : '';
@@ -790,6 +812,7 @@ function send() {
       sending = false; btn.disabled = false;
       msg.hidden = true;
       draftDrop();
+      if (STAIR) { STAIR = ''; showStair(); try { localStorage.removeItem(STAIR_KEY); } catch (e) {} }
       drawDone(lastInfo);
       show('done');
     })
