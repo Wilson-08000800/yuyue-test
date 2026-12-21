@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>樓梯快速量｜專業嚴選爬梯上下樓</title>
+<meta name="description" content="家人用捲尺量幾個數字，馬上看家裡樓梯能不能用爬梯機上下樓，量完可以直接預約爬梯上下樓＋接送。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#FFF8F0;color:#3B2A20}
+body{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:20px;line-height:1.6}
+a{color:#C94A28}a:hover{color:#9E3518}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:2;min-height:60px;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#FFFFFF;border-bottom:1px solid #EADBCB}
+.top .t1{font-size:20px;font-weight:900;line-height:1.2}
+.top .t2{font-size:13px;color:#6B5446;line-height:1.3}
+.back{height:44px;padding:0 12px 0 6px;border:2px solid #C94A28;border-radius:22px;background:#FFFFFF;color:#C94A28;display:flex;align-items:center;gap:2px;cursor:pointer;font:700 17px/1 inherit;font-family:inherit;flex:none}
+.prog{padding:12px 20px 0}
+.prog .pt{font-size:17px;font-weight:700;color:#6B5446}
+.prog .bar{margin-top:6px;height:10px;border-radius:5px;background:#F1E2D3;overflow:hidden}
+.prog .bar i{display:block;height:10px;border-radius:5px;background:#C94A28}
+main{flex:1;padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:30px;line-height:1.3;font-weight:900}
+h2{margin:0;font-size:26px;line-height:1.35;font-weight:900}
+p{margin:0}
+.soft{color:#6B5446}
+.small{font-size:15px;line-height:1.5;color:#6B5446}
+.box{background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border:2px solid #F1E2D3}
+.box .h{font-size:20px;font-weight:700}
+.pic{width:100%;height:auto;display:block}
+.btn{min-height:64px;border:none;border-radius:16px;background:#C94A28;color:#FFFFFF;font-size:24px;font-weight:900;font-family:inherit;cursor:pointer;padding:8px 14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn.dark{background:#3B2A20}
+.btn2{min-height:58px;border:3px solid #C94A28;border-radius:16px;background:#FFFFFF;color:#C94A28;font-size:21px;font-weight:700;font-family:inherit;cursor:pointer;padding:8px 14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.link{min-height:48px;border:none;background:transparent;color:#6B5446;font-size:18px;text-decoration:underline;font-family:inherit;cursor:pointer}
+.dash{min-height:56px;border:2px dashed #B9A08C;border-radius:16px;background:transparent;color:#6B5446;font-size:20px;font-weight:700;font-family:inherit;cursor:pointer}
+.opt{min-height:62px;padding:10px 16px;text-align:left;border-radius:16px;font-size:21px;font-weight:700;font-family:inherit;color:#3B2A20;cursor:pointer;background:#FFFFFF;border:3px solid #E3CFBC;width:100%}
+.opt.on{background:#FDE3D3;border-color:#C94A28}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3 .opt{text-align:center;font-size:24px;font-weight:900;padding:6px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.bottom{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+label.q{font-size:20px;font-weight:700;line-height:1.4}
+.num{display:flex;align-items:center;gap:10px}
+.num input,.txt{width:180px;height:62px;border:3px solid #D9C3AE;border-radius:14px;padding:0 14px;font-size:28px;font-family:inherit;color:#3B2A20;background:#FFFFFF}
+.txt{width:100%;font-size:22px}
+.num span{font-size:22px;font-weight:700}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid #2F5FA8;outline-offset:2px}
+.err{background:#FDE7E5;color:#8E1F17;border-radius:14px;padding:14px;font-size:19px;line-height:1.5;font-weight:700}
+.warn{background:#FFF1C9;color:#5E3A00;border-radius:14px;padding:14px;font-size:19px;line-height:1.5;font-weight:700}
+.good{background:#E6F4EA;color:#1E5C2A;border-radius:16px;padding:16px;font-size:20px;line-height:1.6}
+.res{border-radius:20px;padding:18px;display:flex;gap:14px;align-items:center}
+.res .dot{width:76px;height:76px;flex:none;border-radius:38px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:22px;font-weight:900}
+.res .rt{font-size:24px;font-weight:900;line-height:1.35}
+.res .rd{font-size:18px;line-height:1.5}
+.row{display:flex;gap:12px;align-items:flex-start;background:#FFFFFF;border-radius:14px;padding:12px;border:2px solid #F1E2D3}
+.row .m{width:34px;height:34px;flex:none;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:20px;font-weight:900}
+.row .l{font-size:19px;font-weight:700;line-height:1.4}
+.row .n{font-size:17px;line-height:1.5;color:#6B5446}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:19px;line-height:1.5}
+.kv span:first-child{color:#6B5446;flex:none}
+.kv span:last-child{font-weight:700;text-align:right}
+.sec{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button type="button" class="back" id="backTop" data-act="back" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C94A28" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>上一步</button>
+    <div style="flex:1">
+      <div class="t1">樓梯快速量</div>
+      <div class="t2">專業嚴選爬梯上下樓 · 一站式整合接送</div>
+    </div>
+  </div>
+  <div class="prog" id="prog" hidden><div class="pt" id="progT"></div><div class="bar"><i id="progBar"></i></div></div>
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<script>
+/* ===== 設定（要改只改這裡） ===== */
+var 預約單網址 = 'https://liff.line.me/2013204055-lJ97vixh';   // LINE 版預約單（跟圖文選單「我要預約」同一張）
+var 官方LINE = '@pati';                                          // 「請專人看照片」打開這個官方帳號的聊天室
+var 官方樓梯自己量 = 'https://atrc.aihsin.ntpc.gov.tw/Service/6'; // 新北輔具中心「樓梯自己量」
+var 交接鑰匙 = 'stairQuick1';                                     // 同一支手機上交給預約單用
+
+/* ===== 判斷規則（Wilson 給的標準） =====
+   平台短邊 > 85 公分 綠；不到 紅。長邊只參考。
+   最陡一階坡度 ≤ 38 度 綠；38～40 黃；> 40 紅。
+   樓梯寬度只顯示，不給燈號。 */
+var 短邊門檻 = 85, 坡度綠 = 38, 坡度紅 = 40;
+
+var S = blank();
+function blank() {
+  return {screen:'home', from:'home', weight:'', spiral:'', floors:0, steps:'', mi:0, width:'', stepH:'', stepSl:'',
+    cur:'', curH:'', curSl:'', err:'', warn:'', warnVal:'', pcount:-1, pi:0, plats:[], curL:'', curS:'', curT:'',
+    clutter:'', hurt:'', hurtWhere:'', photo:'', rechecked:{}, rKey:''};
+}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(v){var x=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,'')); return isNaN(x)?NaN:x}
+
+function ang(h, sl){ return Math.round(Math.asin(Math.min(1, h/sl))*1800/Math.PI)/10 }
+function stepAng(){ return ang(num(S.stepH), num(S.stepSl)) }
+function border(k){
+  if (k === 'step') { var a = stepAng(); return a >= 38 && a <= 42; }
+  var v = num((S.plats[+k.slice(1)]||{}).S);
+  return v >= 83 && v <= 88;
+}
+function lvl(n){
+  return [
+    {dot:'#1E7B34', mark:'✓', bg:'#E6F4EA', fg:'#1E5C2A', word:'綠燈'},
+    {dot:'#A15C00', mark:'!', bg:'#FFF1C9', fg:'#5E3A00', word:'黃燈'},
+    {dot:'#B3261E', mark:'×', bg:'#FDE7E5', fg:'#8E1F17', word:'紅燈'},
+    {dot:'#7A6A5E', mark:'i', bg:'#FFFFFF', fg:'#3B2A20', word:''}
+  ][n];
+}
+function typeName(t){ return {u:'180 度迴轉', l:'90 度轉彎', e:'終點樓層進家門'}[t] || '沒選種類' }
+var 體重字 = {a:'60 公斤以下', b:'60～90 公斤', c:'90～120 公斤', d:'120 公斤以上'};
+function spiralTxt(){ return S.spiral==='no'?'沒有':S.spiral==='yes'?'有':'不知道' }
+function clutterTxt(){ return S.clutter==='none'?'沒有':S.clutter==='move'?'有，可以搬開':'有，搬不開' }
+function photoTxt(){ return S.photo==='later'?'會用 LINE 傳':'先跳過' }
+
+function cats(){
+  var W = num(S.width), H = num(S.stepH), A = stepAng();
+  var rules = [
+    {name:'履帶式爬梯椅', w:0, h:0, a:40, d:80, u:0, l:0},
+    {name:'座椅式爬梯機', w:90, h:0, a:40, d:93, u:190, l:93},
+    {name:'輪椅式爬梯機', w:90, h:0, a:40, d:100, u:190, l:100},
+    {name:'撐桿式爬梯機', w:63, h:22, a:0, d:0, u:0, l:0}
+  ];
+  return rules.map(function(r){
+    var why = [];
+    if (r.w && W < r.w) why.push('樓梯寬要 '+r.w+' 以上（你家 '+W+'）');
+    if (r.h && H > r.h) why.push('一階高要 '+r.h+' 以下（你家 '+H+'）');
+    if (r.a && A > r.a) why.push('坡度要 '+r.a+' 度以下（你家 '+A+' 度）');
+    S.plats.forEach(function(p, i){
+      var s = num(p.S), L = num(p.L);
+      if (r.d && s < r.d) why.push('第 '+(i+1)+' 個平台短邊要 '+r.d+' 以上（你家 '+s+'）');
+      var need = p.T === 'u' ? r.u : r.l;
+      if (need && L < need) why.push('第 '+(i+1)+' 個平台長邊要 '+need+' 以上（你家 '+L+'）');
+    });
+    var ok = why.length === 0, l = lvl(ok?0:2);
+    return {name:r.name, verdict: ok?'可能可以':'可能不行', why: ok?'你量的數字都在這一類的標準裡。':why.join('；')+'。', dot:l.dot, mark:l.mark};
+  });
+}
+function rowsAndLevel(){
+  var W = num(S.width), H = num(S.stepH), SL = num(S.stepSl), A = stepAng();
+  var rows = [];
+  function add(label, val, n, note){ var l = lvl(n); rows.push({label:label, val:val, note:note, dot:l.dot, mark:l.mark, n: n===3?0:n}); }
+  S.plats.forEach(function(p, i){
+    var L = num(p.L), s = num(p.S), ok = s > 短邊門檻;
+    add('第 '+(i+1)+' 個平台（'+typeName(p.T)+'）', '短邊 '+s+'、長邊 '+L+' 公分', ok?0:2,
+      (ok ? '短邊大於 85 公分，爬梯機轉得過來。' : '短邊沒有大於 85 公分，爬梯機可能轉不過來，要專人看照片。') + '長邊只是參考，150 公分左右比較好轉。');
+  });
+  add('最陡的一階', '高 '+H+'、斜長 '+SL+'，約 '+A+' 度', A<=坡度綠?0:A<=坡度紅?1:2,
+    A<=坡度綠 ? '坡度不陡，爬得上去。' : A<=坡度紅 ? '很接近 40 度，師傅到府會再確認。' : '超過 40 度，履帶式可能爬不上去，要專人看看。');
+  add('樓梯最窄寬度', W+' 公分', 3, '我們的履帶式爬梯椅不看寬度；其他機型看下面的輔具中心對照。');
+  var sp = S.spiral;
+  add('旋轉梯、三角梯或很窄的階', spiralTxt(), sp==='no'?0:sp==='yes'?2:1,
+    sp==='no' ? '一般的樓梯。' : sp==='yes' ? '踩的地方不到 12 公分或是三角形的，要專人看照片。' : '照片可以幫我們看出來。');
+  var c = S.clutter;
+  add('樓梯間雜物', clutterTxt(), c==='none'?0:c==='move'?1:2,
+    c==='none' ? '樓梯間是空的。' : c==='move' ? '師傅到之前，請先把鞋櫃、雜物搬開。' : '搬不開的東西會擋住爬梯機，要專人看照片。');
+  add('開刀、骨折、傷口', S.hurt==='yes' ? (S.hurtWhere || '有，還沒寫位置') : '沒有', S.hurt==='yes'?1:0,
+    S.hurt==='yes' ? '師傅會先知道位置，搬的時候避開。' : '沒有要特別避開的地方。');
+  add('坐的人體重', 體重字[S.weight] || '沒填', S.weight==='d'?1:0, S.weight==='d' ? '要確認機器載得動，師傅會確認。' : '一般機型都可以載。');
+  var st = num(S.steps);
+  if (st > 0) {
+    var tot = Math.round(st * H), ok = tot >= 240 && tot <= 380;
+    add('總高度對帳', st+' 階 × '+H+' 公分 ≈ '+tot+' 公分', ok?0:1,
+      ok ? '和一般一層樓的高度差不多，數字對得起來。' : '一般一層樓大約 280～340 公分，對不太起來。是不是少數了一段，或剛好量到特別高的那一階？');
+  }
+  add('樓梯照片', photoTxt(), S.photo==='later'?0:1, S.photo==='later' ? '量完請在 LINE 聊天室傳給我們，師傅出發前會先看。' : '師傅會先打電話問樓梯的樣子。');
+  var worst = rows.reduce(function(m, r){ return Math.max(m, r.n) }, 0);
+  return {rows:rows, worst:worst};
+}
+
+/* 交給預約單、交給專人的一段文字（每段 300 字內） */
+function 樓梯摘要(){
+  var ra = rowsAndLevel(), L = lvl(ra.worst);
+  var parts = ['燈號 ' + L.word];
+  S.plats.forEach(function(p, i){ parts.push('平台' + (i+1) + ' ' + typeName(p.T) + ' 短' + p.S + '/長' + p.L); });
+  parts.push('最陡一階 高' + S.stepH + ' 斜長' + S.stepSl + ' 約' + stepAng() + '度');
+  parts.push('最窄寬' + S.width);
+  parts.push('旋轉/三角梯 ' + spiralTxt());
+  parts.push('樓層 ' + (S.floors ? (S.floors === 3 ? '3層以上' : S.floors + '層') : '沒填') + (num(S.steps) > 0 ? '、每層約' + num(S.steps) + '階' : ''));
+  parts.push('雜物 ' + clutterTxt());
+  parts.push('傷口 ' + (S.hurt === 'yes' ? (S.hurtWhere || '有') : '沒有'));
+  parts.push('體重 ' + (體重字[S.weight] || '沒填'));
+  parts.push('照片 ' + photoTxt());
+  var t = parts.join('｜').replace(/\s+/g, ' ');
+  return t.length > 290 ? t.slice(0, 289) + '…' : t;
+}
+function 預約連結(){ return 預約單網址 + '?stair=' + encodeURIComponent(樓梯摘要()); }
+function 專人連結(){
+  var msg = '我用樓梯快速量量好了，請幫我看樓梯能不能用爬梯機（照片我接著傳）：\n' + 樓梯摘要();
+  return 'https://line.me/R/oaMessage/' + encodeURIComponent(官方LINE) + '/?' + encodeURIComponent(msg);
+}
+function 存給預約單(){
+  try { localStorage.setItem(交接鑰匙, JSON.stringify({t: 樓梯摘要(), at: Date.now()})); } catch (e) {}
+}
+
+/* ===== 動作 ===== */
+function set(o){ S.err = ''; S.warn = ''; for (var k in o) S[k] = o[k]; render(); }
+function nPlat(){ return S.pcount > 0 ? S.pcount : 0 }
+function toPlat(i){ var p = S.plats[i] || {}; return {screen:'p', pi:i, curL:p.L||'', curS:p.S||'', curT:p.T||'', warnVal:''}; }
+function afterPhoto(){
+  var keys = ['step'];
+  S.plats.forEach(function(p, i){ keys.push('S' + i) });
+  for (var j = 0; j < keys.length; j++) {
+    var k = keys[j];
+    if (!S.rechecked[k] && border(k)) { set({screen:'recheck', rKey:k, cur:'', curH:'', curSl:''}); return; }
+  }
+  set({screen:'result'});
+}
+function checkStep(hs, ss){
+  var h = num(hs), sl = num(ss);
+  if (isNaN(h) || isNaN(sl)) return {err:'高度和斜長都要填數字。'};
+  if (h < 8 || h > 35) return {err:'高度「' + hs + '」看起來不像一階的高度，所以沒有存。請再量一次，記得看捲尺「公分」那一邊。'};
+  if (sl < 15 || sl > 60) return {err:'斜長「' + ss + '」看起來不太對，所以沒有存。斜長是從這一階的尖角，斜斜量到上一階的尖角。'};
+  if (h >= sl) return {err:'高度比斜長還長，是不是兩個填反了？'};
+  return {h:h, sl:sl};
+}
+var ACT = {
+  start: function(){ set({screen:'q1'}) },
+  subsidy: function(){ set({screen:'subsidy', from:S.screen}) },
+  restart: function(){ S = blank(); render(); window.scrollTo(0,0); },
+  back: function(){
+    var N = nPlat();
+    if (S.screen === 'm') return set(S.mi === 0 ? {screen:'q3'} : {mi:0, cur:S.width});
+    if (S.screen === 'pc') return set({screen:'m', mi:1, curH:S.stepH, curSl:S.stepSl});
+    if (S.screen === 'p') return set(S.pi === 0 ? {screen:'pc'} : toPlat(S.pi - 1));
+    if (S.screen === 'notice') return set(N > 0 ? toPlat(N - 1) : {screen:'pc'});
+    var b = {q1:'home', q2:'q1', q3:'q2', photo:'notice', recheck:'photo', result:'photo', book:'result', expert:'result', subsidy:S.from};
+    set({screen: b[S.screen] || 'home'});
+  },
+  pick: function(el){
+    var f = el.getAttribute('data-f'), v = el.getAttribute('data-v'), nx = el.getAttribute('data-next');
+    if (f === 'floors') v = +v;
+    var o = {}; o[f] = v; if (nx) o.screen = nx;
+    set(o);
+  },
+  q3Next: function(){
+    if (!S.floors) return set({err:'請先選要上下幾層樓。'});
+    var st = num(S.steps);
+    if (String(S.steps).trim() !== '' && (isNaN(st) || st < 5 || st > 40)) return set({err:'一層樓通常是 14～22 階左右，「' + S.steps + '」好像不太對，請再數一次，不知道可以空著。'});
+    set({screen:'m', mi:0, cur:S.width});
+  },
+  measureNext: function(){
+    if (S.mi === 0) {
+      var v = num(S.cur);
+      if (isNaN(v)) return set({err:'請先填一個數字。'});
+      if (v < 40 || v > 200) return set({err:'「' + S.cur + '」看起來不像樓梯的寬度，所以沒有存。請再量一次，記得看捲尺「公分」那一邊。'});
+      if ((v < 55 || v > 150) && S.warnVal !== S.cur) { S.err = ''; S.warnVal = S.cur; S.warn = '這個數字比較少見（一般大約 55～150 公分）。真的是這個數字嗎？確定的話，再按一次「下一步」。'; return render(); }
+      return set({width:String(v), warnVal:'', mi:1, curH:S.stepH, curSl:S.stepSl});
+    }
+    var r = checkStep(S.curH, S.curSl);
+    if (r.err) return set({err:r.err});
+    var key = S.curH + '|' + S.curSl;
+    if ((r.h < 12 || r.h > 24 || r.sl < 22 || r.sl > 45) && S.warnVal !== key) {
+      S.err = ''; S.warnVal = key; S.warn = '這個數字比較少見（高度一般 12～24、斜長一般 22～45 公分）。真的是這個數字嗎？確定的話，再按一次「下一步」。'; return render();
+    }
+    var rc = Object.assign({}, S.rechecked, {step:false});
+    set({stepH:String(r.h), stepSl:String(r.sl), warnVal:'', rechecked:rc, screen:'pc'});
+  },
+  pcount: function(el){
+    var n = +el.getAttribute('data-v'), plats = [];
+    for (var i = 0; i < n; i++) plats.push(Object.assign({L:'', S:'', T:''}, S.plats[i] || {}));
+    S.pcount = n; S.plats = plats;
+    if (n === 0) set({screen:'notice'}); else set(toPlat(0));
+  },
+  ptype: function(el){ set({curT: el.getAttribute('data-v')}) },
+  platNext: function(){
+    if (!S.curT) return set({err:'請先選這個平台是哪一種。'});
+    var lv = num(S.curL), sv = num(S.curS);
+    if (isNaN(lv) || isNaN(sv)) return set({err:'短邊和長邊都要填數字。'});
+    if (sv < 40 || sv > 400) return set({err:'短邊「' + S.curS + '」看起來不太對，所以沒有存。請再量一次。'});
+    if (lv < 60 || lv > 600) return set({err:'長邊「' + S.curL + '」看起來不太對，所以沒有存。請再量一次。'});
+    if (sv > lv) return set({err:'短邊比長邊還長，是不是兩個填反了？'});
+    var key = S.curL + '|' + S.curS;
+    if ((lv < 80 || lv > 400 || sv < 60 || sv > 250) && S.warnVal !== key) {
+      S.err = ''; S.warnVal = key; S.warn = '這個大小比較少見。真的是這個數字嗎？確定的話，再按一次「下一步」。'; return render();
+    }
+    var plats = S.plats.map(function(p){ return Object.assign({}, p) });
+    plats[S.pi] = {L:String(lv), S:String(sv), T:S.curT};
+    S.plats = plats; S.rechecked = Object.assign({}, S.rechecked); S.rechecked['S' + S.pi] = false; S.warnVal = '';
+    if (S.pi + 1 < nPlat()) set(toPlat(S.pi + 1)); else set({screen:'notice'});
+  },
+  noticeNext: function(){
+    if (!S.clutter || !S.hurt) return set({err:'兩題都要選一下喔。'});
+    set({screen:'photo'});
+  },
+  photoLater: function(){ set({photo:'later'}) },
+  photoSkip: function(){ set({photo:'skip'}) },
+  seeResult: function(){ afterPhoto() },
+  recheckNext: function(){
+    var r1 = Object.assign({}, S.rechecked); r1[S.rKey] = true;
+    if (S.rKey === 'step') {
+      var r = checkStep(S.curH, S.curSl);
+      if (r.err) return set({err:r.err});
+      var avg = function(a, b){ return String(Math.round(((num(a) + b) / 2) * 10) / 10) };
+      S.stepH = avg(S.stepH, r.h); S.stepSl = avg(S.stepSl, r.sl); S.rechecked = r1;
+      return afterPhoto();
+    }
+    var v = num(S.cur);
+    if (isNaN(v)) return set({err:'請先填一個數字。'});
+    if (v < 40 || v > 400) return set({err:'「' + S.cur + '」看起來不太對，所以沒有存。請再量一次。'});
+    var i = +S.rKey.slice(1), plats = S.plats.map(function(p){ return Object.assign({}, p) });
+    plats[i].S = String(Math.round(((num(plats[i].S) + v) / 2) * 10) / 10);
+    S.plats = plats; S.rechecked = r1;
+    afterPhoto();
+  },
+  skipRecheck: function(){
+    var r = {step:true}; S.plats.forEach(function(p, i){ r['S' + i] = true });
+    S.rechecked = r; afterPhoto();
+  },
+  book: function(){ set({screen:'book'}) },
+  goBooking: function(el){ 存給預約單(); /* 連結本身會打開預約單 */ },
+  expert: function(){ set({screen:'expert'}) }
+};
+
+/* ===== 畫面 ===== */
+var PIC = {
+home:'<svg class="pic" viewBox="0 0 350 150" role="img" aria-label="樓梯和爬梯機的示意圖"><rect x="0" y="0" width="350" height="150" rx="20" fill="#FDE3D3"></rect><path d="M40 130 H110 V110 H150 V90 H190 V70 H230 V50 H270 V30 H310" fill="none" stroke="#7A4A2E" stroke-width="6" stroke-linejoin="round"></path><rect x="140" y="58" width="44" height="34" rx="8" fill="#C94A28"></rect><circle cx="150" cy="96" r="7" fill="#3B2A20"></circle><circle cx="176" cy="96" r="7" fill="#3B2A20"></circle><path d="M184 62 l18 -20" stroke="#3B2A20" stroke-width="5" stroke-linecap="round"></path></svg>',
+spiral:'<svg class="pic" viewBox="0 0 350 120" role="img" aria-label="直直的樓梯和轉角三角形階梯的比較"><rect x="0" y="0" width="168" height="120" rx="14" fill="#FFFFFF"></rect><rect x="182" y="0" width="168" height="120" rx="14" fill="#FFFFFF"></rect><g stroke="#7A4A2E" stroke-width="3" fill="none"><rect x="54" y="14" width="60" height="80"></rect><path d="M54 30H114M54 46H114M54 62H114M54 78H114"></path></g><g stroke="#7A4A2E" stroke-width="3" fill="none"><path d="M226 94 V24 H296"></path><path d="M226 24 L296 94 M226 24 L270 94 M226 24 L296 64 M226 24 L296 40"></path><path d="M226 94 H296 V24"></path></g><text x="84" y="112" text-anchor="middle" font-size="15" fill="#3B2A20">直直的</text><text x="266" y="112" text-anchor="middle" font-size="15" fill="#3B2A20">三角梯（轉角是三角形）</text></svg>',
+width:'<svg class="pic" viewBox="0 0 350 140" role="img" aria-label="從上往下看樓梯，量左右最窄的寬度"><rect x="0" y="0" width="350" height="140" rx="14" fill="#FFFFFF"></rect><g stroke="#7A4A2E" stroke-width="3" fill="none"><path d="M90 10V130M260 10V130"></path><path d="M90 34H260M90 58H260M90 82H260M90 106H260"></path></g><path d="M240 20V120" stroke="#B9A08C" stroke-width="6" stroke-linecap="round"></path><path d="M96 70H234" stroke="#C94A28" stroke-width="4"></path><path d="M96 70l12 -8M96 70l12 8M234 70l-12 -8M234 70l-12 8" stroke="#C94A28" stroke-width="4" stroke-linecap="round"></path><text x="300" y="74" text-anchor="middle" font-size="15" fill="#3B2A20">扶手</text></svg>',
+step:'<svg class="pic" viewBox="0 0 350 150" role="img" aria-label="從側面看樓梯，量一階的高度，和從這一階尖角到上一階尖角的斜長"><rect x="0" y="0" width="350" height="150" rx="14" fill="#FFFFFF"></rect><path d="M30 130H110V90H190V50H300" fill="none" stroke="#7A4A2E" stroke-width="5" stroke-linejoin="round"></path><path d="M94 92V128" stroke="#C94A28" stroke-width="4"></path><path d="M94 92l-7 10M94 92l7 10M94 128l-7 -10M94 128l7 -10" stroke="#C94A28" stroke-width="4" stroke-linecap="round"></path><text x="44" y="116" font-size="16" fill="#C94A28" font-weight="700">高度</text><path d="M110 90L190 50" stroke="#2F5FA8" stroke-width="4" stroke-dasharray="8 6"></path><circle cx="110" cy="90" r="6" fill="#2F5FA8"></circle><circle cx="190" cy="50" r="6" fill="#2F5FA8"></circle><text x="150" y="104" font-size="16" fill="#2F5FA8" font-weight="700">斜長（尖角到尖角）</text></svg>',
+pc:'<svg class="pic" viewBox="0 0 350 150" role="img" aria-label="樓梯轉彎的地方有一塊可以站的平台"><rect x="0" y="0" width="350" height="150" rx="14" fill="#FFFFFF"></rect><rect x="40" y="14" width="270" height="56" fill="#FDE3D3" stroke="#7A4A2E" stroke-width="3"></rect><g stroke="#7A4A2E" stroke-width="3" fill="none"><path d="M40 70V140M170 70V140M180 70V140M310 70V140"></path><path d="M40 88H170M40 106H170M40 124H170M180 88H310M180 106H310M180 124H310"></path></g><text x="175" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#9E3518">這一塊就是轉角平台</text></svg>',
+plat:'<svg class="pic" viewBox="0 0 350 160" role="img" aria-label="從上往下看平台，短邊是從牆量到第 1 階的邊，長邊是左右整面"><rect x="0" y="0" width="350" height="160" rx="14" fill="#FFFFFF"></rect><rect x="30" y="12" width="290" height="80" fill="#FDE3D3" stroke="#7A4A2E" stroke-width="3"></rect><g stroke="#7A4A2E" stroke-width="3" fill="none"><path d="M30 92V152M170 92V152M180 92V152M320 92V152"></path><path d="M30 110H170M30 128H170M180 110H320M180 128H320"></path></g><path d="M40 40H310" stroke="#2F5FA8" stroke-width="4"></path><path d="M40 40l10 -7M40 40l10 7M310 40l-10 -7M310 40l-10 7" stroke="#2F5FA8" stroke-width="4" stroke-linecap="round"></path><text x="175" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#2F5FA8">長邊（參考）</text><path d="M90 16V88" stroke="#C94A28" stroke-width="4"></path><path d="M90 16l-7 10M90 16l7 10M90 88l-7 -10M90 88l7 -10" stroke="#C94A28" stroke-width="4" stroke-linecap="round"></path><text x="100" y="74" font-size="16" font-weight="700" fill="#C94A28">短邊（最重要）</text></svg>'
+};
+function opts(list, field, next){
+  return list.map(function(o){
+    return '<button type="button" class="opt' + (String(S[field]) === String(o.id) ? ' on' : '') + '" data-act="pick" data-f="' + field + '" data-v="' + esc(o.id) + '"' + (next ? ' data-next="' + next + '"' : '') + ' aria-pressed="' + (String(S[field]) === String(o.id)) + '">' + esc(o.t) + '</button>';
+  }).join('');
+}
+function numInput(id, field, ph, mode){
+  return '<div class="num"><input id="' + id + '" data-field="' + field + '" type="number" inputmode="' + (mode || 'decimal') + '" value="' + esc(S[field]) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '><span>公分</span></div>';
+}
+function msgs(){ return (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + (S.warn ? '<div class="warn" role="alert">' + esc(S.warn) + '</div>' : ''); }
+var BOTTOM_BACK = '<button type="button" class="dash" data-act="back">選錯了？回上一步改</button>';
+
+function screenHtml(){
+  var N = nPlat();
+  switch (S.screen) {
+  case 'home': return PIC.home +
+    '<h1>幾分鐘看看，家裡樓梯能不能用爬梯機</h1>' +
+    '<p>回答幾題、量樓梯和轉角平台，馬上看到紅黃綠燈。量法跟新北輔具中心「樓梯自己量」一樣。</p>' +
+    '<div class="box"><div class="h">先準備</div><div>・捲尺（看「公分」那一面）</div><div>・手機（量完要拍樓梯，用 LINE 傳給我們）</div><div class="soft" style="font-size:18px">請家人幫忙量，長輩不要自己蹲在樓梯上量。</div></div>' +
+    '<div class="bottom"><button type="button" class="btn" data-act="start">開始量</button><button type="button" class="btn2" data-act="subsidy">要申請政府補助？看這裡</button></div>';
+  case 'q1': return '<h2>要坐爬梯機的人，大約多重？</h2><p class="soft" style="font-size:19px">大概就好，不用很準。</p><div class="stack">' +
+    opts([{id:'a',t:'60 公斤以下'},{id:'b',t:'60～90 公斤'},{id:'c',t:'90～120 公斤'},{id:'d',t:'120 公斤以上'}], 'weight', 'q2') + '</div>' + BOTTOM_BACK;
+  case 'q2': return '<h2>樓梯有沒有旋轉梯、三角梯，或腳踩的地方很窄？</h2>' + PIC.spiral + '<div class="stack">' +
+    opts([{id:'no',t:'沒有，是一般的樓梯'},{id:'yes',t:'有（轉角是三角形、旋轉的，或踩的地方不到一個手掌寬）'},{id:'unk',t:'不知道'}], 'spiral', 'q3') + '</div>' + BOTTOM_BACK;
+  case 'q3': return '<h2>要上下幾層樓？</h2><div class="stack">' +
+    opts([{id:1,t:'上下 1 層（例如 1 樓到 2 樓）'},{id:2,t:'上下 2 層'},{id:3,t:'上下 3 層以上'}], 'floors', null) + '</div>' +
+    '<label class="q" for="stepsInput">一層樓大約幾階？（數一下，不知道可以空著）</label>' +
+    '<div class="num"><input id="stepsInput" data-field="steps" type="number" inputmode="numeric" value="' + esc(S.steps) + '" placeholder="例如 18"><span>階</span></div>' +
+    msgs() + '<div class="bottom"><button type="button" class="btn" data-act="q3Next">下一步</button>' + BOTTOM_BACK + '</div>';
+  case 'm':
+    if (S.mi === 0) return '<h2>量樓梯最窄的地方有多寬</h2>' + PIC.width +
+      '<p>從左邊牆壁（或扶手）量到右邊，找整段樓梯最窄的那裡。</p>' +
+      '<label class="q" for="measureInput">量到的寬度</label>' + numInput('measureInput', 'cur', '例如 90') +
+      msgs() + '<div class="bottom"><button type="button" class="btn" data-act="measureNext">下一步</button>' + BOTTOM_BACK + '</div>';
+    return '<h2>量最陡的那一階</h2>' + PIC.step +
+      '<p>挑看起來最高、最陡的那一階，量 2 個數字：這一階的高度，和從這一階的尖角斜斜量到上一階尖角的「斜長」。</p>' +
+      '<label class="q" for="stepH">這一階的高度</label>' + numInput('stepH', 'curH', '例如 17') +
+      '<label class="q" for="stepSl">斜長（這一階尖角量到上一階尖角）</label>' + numInput('stepSl', 'curSl', '例如 30') +
+      msgs() + '<div class="bottom"><button type="button" class="btn" data-act="measureNext">下一步</button>' + BOTTOM_BACK + '</div>';
+  case 'pc': return '<h2>一路上會經過幾個轉角平台？</h2>' + PIC.pc +
+    '<p style="font-size:19px">樓梯轉彎、可以站著的那一塊。1 樓到 2 樓中間通常有 1 個。每一層可能不一樣，所以每一個都要量。</p>' +
+    '<div class="grid3">' + [0,1,2,3,4,5].map(function(n){
+      return '<button type="button" class="opt' + (S.pcount === n ? ' on' : '') + '" data-act="pcount" data-v="' + n + '" aria-pressed="' + (S.pcount === n) + '">' + (n === 5 ? '5 個以上' : n) + '</button>';
+    }).join('') + '</div>' +
+    '<p class="small" style="font-size:17px">樓梯一路直直上去、沒有轉彎，就選 0。</p>' + BOTTOM_BACK;
+  case 'p': return '<h2>量第 ' + (S.pi + 1) + ' 個平台（共 ' + N + ' 個）</h2>' +
+    '<div class="sec">這個平台是哪一種？</div><div class="stack">' +
+    [{id:'u',t:'180 度迴轉（轉身往回走）'},{id:'l',t:'90 度轉彎'},{id:'e',t:'終點樓層（到了要進家門）'}].map(function(o){
+      return '<button type="button" class="opt' + (S.curT === o.id ? ' on' : '') + '" data-act="ptype" data-v="' + o.id + '" aria-pressed="' + (S.curT === o.id) + '">' + esc(o.t) + '</button>';
+    }).join('') + '</div>' + PIC.plat +
+    '<p style="font-size:19px">短邊：從靠牆那邊，量到樓梯第 1 階的邊邊，挑最窄的地方量。這是爬梯機轉身最需要的空間。<br>長邊：從左邊牆壁量到右邊牆壁，當作參考。</p>' +
+    '<label class="q" for="platS">短邊（最重要）</label>' + numInput('platS', 'curS', '例如 95') +
+    '<label class="q" for="platL">長邊（參考）</label>' + numInput('platL', 'curL', '例如 180') +
+    msgs() + '<div class="bottom"><button type="button" class="btn" data-act="platNext">下一步</button>' + BOTTOM_BACK + '</div>';
+  case 'notice': return '<h2>出發前，師傅要先知道的事</h2>' +
+    '<div class="sec" style="font-size:21px">樓梯間有沒有鞋櫃、雜物？</div><div class="stack">' +
+    opts([{id:'none',t:'沒有，樓梯間是空的'},{id:'move',t:'有，可以先搬開'},{id:'fixed',t:'有，搬不開'}], 'clutter', null) + '</div>' +
+    '<div class="sec" style="font-size:21px">坐的人最近有沒有開刀、骨折或傷口？</div><div class="stack">' +
+    opts([{id:'no',t:'沒有'},{id:'yes',t:'有'}], 'hurt', null) + '</div>' +
+    (S.hurt === 'yes' ? '<label class="q" for="hurtWhere">在身體哪裡？（例如右腳、背後）</label><input id="hurtWhere" class="txt" data-field="hurtWhere" type="text" maxlength="30" value="' + esc(S.hurtWhere) + '">' : '') +
+    msgs() + '<div class="bottom"><button type="button" class="btn" data-act="noticeNext">下一步</button>' + BOTTOM_BACK + '</div>';
+  case 'photo': return '<h2>最後：拍樓梯，用 LINE 傳給我們</h2>' +
+    '<p>站在樓上，往下拍整段樓梯，要看得到最下面那一階和轉角平台。開燈拍，不要太暗。每一層不一樣的話，每一層都拍。</p>' +
+    '<div class="box"><div class="h">怎麼傳</div><div>量完關掉這一頁，回到 LINE 聊天室，按左下角的「＋」或相機，把照片傳給我們就好。</div></div>' +
+    (S.photo === 'later' ? '<div class="good">好的，等一下記得用 LINE 傳照片給我們。</div>' : '') +
+    (S.photo === 'skip' ? '<div class="warn">沒關係，先跳過。師傅會再打電話跟你確認樓梯的樣子。</div>' : '') +
+    '<div class="bottom">' +
+    (S.photo ? '<button type="button" class="btn dark" data-act="seeResult">看結果</button>' : '') +
+    '<button type="button" class="' + (S.photo ? 'btn2' : 'btn') + '" data-act="photoLater">好，我等一下用 LINE 傳</button>' +
+    '<button type="button" class="btn2" data-act="photoSkip">拍不到？先跳過</button>' + BOTTOM_BACK + '</div>';
+  case 'recheck':
+    var isStep = S.rKey === 'step';
+    var rLabel = isStep ? '最陡那一階的坡度' : '第 ' + (+S.rKey.slice(1) + 1) + ' 個平台的短邊';
+    return '<h2>差一點點，請再量一次</h2>' +
+      '<div class="warn" style="font-weight:400;font-size:20px">「' + esc(rLabel) + '」剛好卡在換燈號的邊邊，量尺一點點誤差就可能不一樣。請回去再量一次，結果比較準。</div>' +
+      '<p class="soft" style="font-size:18px">為了量得準，這裡故意不顯示你剛剛量的數字。</p>' +
+      (isStep
+        ? '<label class="q" for="reH">這一階的高度</label>' + numInput('reH', 'curH') + '<label class="q" for="reSl">斜長（尖角到尖角）</label>' + numInput('reSl', 'curSl')
+        : '<label class="q" for="recheckInput">再量一次的短邊</label>' + numInput('recheckInput', 'cur')) +
+      msgs() + '<div class="bottom"><button type="button" class="btn" data-act="recheckNext">好了，看結果</button><button type="button" class="btn2" data-act="skipRecheck">不量了，直接看結果</button>' + BOTTOM_BACK + '</div>';
+  case 'result':
+    var ra = rowsAndLevel(), L = lvl(ra.worst);
+    var title = ['看起來可以用爬梯機', '大致可以，有幾個地方要注意', '要請專人看照片'][ra.worst];
+    var desc = ['師傅到府會再確認一次。', '還是可以先預約，師傅到府會特別看黃燈的地方。', '先不要擔心，專人看完照片會告訴你可以怎麼上下樓。'][ra.worst];
+    return '<div class="res" style="background:' + L.bg + '" id="resBox" data-level="' + ra.worst + '"><div class="dot" style="background:' + L.dot + '">' + L.word + '</div><div><div class="rt" style="color:' + L.fg + '">' + title + '</div><div class="rd" style="color:' + L.fg + '">' + desc + '</div></div></div>' +
+      '<div class="sec">一項一項看</div>' +
+      ra.rows.map(function(r){ return '<div class="row"><div class="m" style="background:' + r.dot + '" aria-hidden="true">' + r.mark + '</div><div><div class="l">' + esc(r.label) + '：' + esc(r.val) + '</div><div class="n">' + esc(r.note) + '</div></div></div>'; }).join('') +
+      '<div class="sec" style="margin-top:4px">對照輔具中心的 4 類爬梯機（申請補助參考）</div>' +
+      cats().map(function(c){ return '<div class="row"><div class="m" style="background:' + c.dot + '" aria-hidden="true">' + c.mark + '</div><div><div class="l">' + esc(c.name) + '：' + esc(c.verdict) + '</div><div class="n">' + esc(c.why) + '</div></div></div>'; }).join('') +
+      '<p class="small">這是照輔具中心「樓梯自己量」表上的數字對照，補助能不能過，以輔具中心核定為準。</p>' +
+      (ra.worst < 2 ? '<button type="button" class="btn" data-act="book">預約爬梯上下樓＋接送</button>' : '<button type="button" class="btn" data-act="expert">請專人看照片</button>') +
+      '<button type="button" class="btn2" data-act="subsidy">要申請政府補助？看這裡</button>' +
+      '<button type="button" class="link" data-act="restart">重新量一次</button>' +
+      '<p class="small">燈號只是先幫你看看，師傅到府會再確認。</p>';
+  case 'book':
+    var sum = [];
+    S.plats.forEach(function(p, i){ sum.push(['第 ' + (i + 1) + ' 個平台', typeName(p.T) + '，短 ' + p.S + '、長 ' + p.L]); });
+    sum.push(['最窄寬度', S.width + ' 公分'], ['最陡一階', '高 ' + S.stepH + '、斜長 ' + S.stepSl + '（約 ' + stepAng() + ' 度）'],
+      ['旋轉梯、三角梯', spiralTxt()], ['要上下', S.floors ? (S.floors === 3 ? '3 層以上' : S.floors + ' 層樓') : '沒填'],
+      ['樓梯間雜物', clutterTxt()], ['開刀骨折傷口', S.hurt === 'yes' ? (S.hurtWhere || '有') : '沒有'], ['樓梯照片', photoTxt()], ['燈號', lvl(rowsAndLevel().worst).word]);
+    return '<h2>樓梯資料會跟著預約單一起送</h2>' +
+      '<p style="font-size:19px">師傅和司機出發前就知道你家樓梯的樣子，到了不用再問一次。</p>' +
+      '<div class="box">' + sum.map(function(s){ return '<div class="kv"><span>' + esc(s[0]) + '</span><span>' + esc(s[1]) + '</span></div>'; }).join('') + '</div>' +
+      '<div class="sec">接下來在預約單填</div><div style="font-size:19px">・哪一天、幾點<br>・從家裡要去哪裡（醫院、洗腎、出遊…）<br>・要不要順便接送</div>' +
+      '<div class="bottom"><a class="btn" id="goBooking" data-act="goBooking" href="' + esc(預約連結()) + '">打開預約單</a>' +
+      '<p class="small">會打開 LINE 版預約單；要用 LINE 登入，第一次會問你同不同意。</p>' + BOTTOM_BACK + '</div>';
+  case 'expert':
+    return '<h2>請專人看照片</h2>' +
+      '<div class="warn" style="font-weight:400;font-size:20px">按下面的按鈕，會打開我們的 LINE 聊天室，剛剛量的數字已經幫你打好，按「傳送」就好。接著把樓梯照片也傳上來。</div>' +
+      '<a class="btn" id="goExpert" href="' + esc(專人連結()) + '">打開 LINE 傳給專人</a>' +
+      '<p style="font-size:18px">專人看完會在 LINE 回你，告訴你可以怎麼上下樓。</p>' +
+      '<div class="bottom"><button type="button" class="btn2" data-act="restart">回到開頭</button>' + BOTTOM_BACK + '</div>';
+  case 'subsidy':
+    return '<h2>要申請政府補助？</h2>' +
+      '<p style="font-size:19px">補助要走官方的「樓梯自己量」，由長輩或家屬自己在官方網頁量、自己按送出。</p>' +
+      '<a class="btn" href="' + esc(官方樓梯自己量) + '" target="_blank" rel="noopener">去官方「樓梯自己量」申請</a>' +
+      '<div class="box"><div class="h" style="font-size:21px;font-weight:900">1. 先準備</div><div style="font-size:19px">捲尺（公分那一面）、手機、1 元硬幣（拍照時放在樓梯上當尺）</div></div>' +
+      '<div class="box"><div class="h" style="font-size:21px;font-weight:900">2. 怎麼量才不會錯</div><div style="font-size:19px">・只看捲尺「公分」那一邊，不要看台尺<br>・每一階都要量高度和斜長（從這一階尖角量到上一階尖角），一階一階慢慢來<br>・轉角的平台也要量，先看是 180 度迴轉還是 90 度轉彎<br>・從 1 樓量到要去的那一層，中間每一段都要量到<br>・兩個人一起量，一個量、一個記</div></div>' +
+      '<div class="box"><div class="h" style="font-size:21px;font-weight:900">3. 送出以後</div><div style="font-size:19px">・大約 1～2 個工作天，會有人聯絡你<br>・拿到核定公文，才會有補助單號<br>・有單號以後，再傳到 LINE 給我們就可以</div></div>' +
+      '<div class="warn" style="font-size:18px">等補助的這段時間，如果急著出門，可以先用樓梯快速量，直接預約爬梯上下樓＋接送。</div>' + BOTTOM_BACK;
+  }
+  return '';
+}
+function render(){
+  var N = nPlat(), total = 8 + N;
+  var stepNo = ({q1:1, q2:2, q3:3, m:4 + S.mi, pc:6, p:7 + S.pi, notice:7 + N, photo:8 + N})[S.screen] || 0;
+  $('backTop').hidden = S.screen === 'home';
+  $('prog').hidden = !stepNo;
+  if (stepNo) { $('progT').textContent = '第 ' + stepNo + ' 步，共 ' + total + ' 步'; $('progBar').style.width = Math.round(stepNo / total * 100) + '%'; }
+  var changed = render.last !== S.screen + '|' + S.mi + '|' + S.pi;
+  render.last = S.screen + '|' + S.mi + '|' + S.pi;
+  $('main').innerHTML = screenHtml();
+  if (changed) { try { window.scrollTo(0, 0); } catch (e) {} }
+  else { var m = document.querySelector('#main .err, #main .warn[role=alert]'); if (m && m.scrollIntoView) try { m.scrollIntoView({block:'center'}); } catch (e) {} }
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var f = ACT[el.getAttribute('data-act')];
+  if (f) f(el);
+});
+document.addEventListener('input', function(e){
+  var f = e.target.getAttribute && e.target.getAttribute('data-field');
+  if (f) S[f] = e.target.value;
+});
+render();
+</script>
+</body>
+</html>
